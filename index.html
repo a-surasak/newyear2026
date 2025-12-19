@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy New Year 2026</title>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@200;400;600&display=swap" rel="stylesheet">
+    <style>
+        /* (Copy CSS ทั้งหมดจากโค้ดเดิมของคุณมาใส่ตรงนี้ได้เลย) */
+        body { margin: 0; background: #000; color: white; font-family: 'Kanit', sans-serif; overflow: hidden; height: 100vh; }
+        .form-container { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); z-index: 100; background: rgba(255,255,255,0.1); backdrop-filter: blur(10px); padding: 20px; border-radius: 20px; width: 90%; max-width: 350px; text-align: center; border: 1px solid gold; }
+        input, textarea { width: 100%; margin: 5px 0; padding: 10px; border-radius: 10px; border: none; box-sizing: border-box; }
+        button { width: 100%; padding: 10px; background: gold; border: none; border-radius: 10px; cursor: pointer; font-weight: bold; }
+        .floating-card { position: absolute; background: rgba(255,255,255,0.1); padding: 10px 20px; border-radius: 20px; white-space: nowrap; animation: floatMove linear infinite; border: 1px solid rgba(255,215,0,0.3); }
+        @keyframes floatMove { from { transform: translateX(110vw); } to { transform: translateX(-110%); } }
+        #timer { display: flex; justify-content: center; gap: 10px; font-size: 1.5rem; margin-top: 20px; color: gold; }
+    </style>
+</head>
+<body>
+
+    <div id="timer">Loading Countdown...</div>
+    <div id="float-zone"></div>
+
+    <div class="form-container">
+        <input type="text" id="userName" placeholder="ชื่อของคุณ">
+        <textarea id="userMsg" placeholder="คำอวยพร"></textarea>
+        <button onclick="sendMsg()">ส่งความสุข ✨</button>
+    </div>
+
+    <script>
+        // *** วาง URL ที่ได้จาก Google Apps Script (ตัวใหม่) ตรงนี้ ***
+        const API_URL = 'ใส่_URL_ที่ได้จาก_APPS_SCRIPT_ตรงนี้';
+
+        // 1. Countdown
+        function updateTimer() {
+            const target = new Date("Jan 1, 2026 00:00:00").getTime();
+            const now = new Date().getTime();
+            const diff = target - now;
+            const d = Math.floor(diff / (1000 * 60 * 60 * 24));
+            const h = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const m = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+            const s = Math.floor((diff % (1000 * 60)) / 1000);
+            document.getElementById('timer').innerHTML = `${d}วัน ${h}ชม. ${m}นาที ${s}วิ`;
+        }
+        setInterval(updateTimer, 1000);
+
+        // 2. Load Comments (GET)
+        async function loadComments() {
+            try {
+                const response = await fetch(API_URL);
+                const data = await response.json();
+                renderComments(data);
+            } catch (e) { console.error("Error loading:", e); }
+        }
+
+        function renderComments(items) {
+            const zone = document.getElementById('float-zone');
+            zone.innerHTML = '';
+            items.forEach(item => {
+                const div = document.createElement('div');
+                div.className = 'floating-card';
+                div.innerHTML = `<b>${item.name}:</b> ${item.message}`;
+                div.style.top = (Math.random() * 60 + 10) + '%';
+                div.style.animationDuration = (Math.random() * 10 + 10) + 's';
+                div.style.animationDelay = (Math.random() * -20) + 's';
+                zone.appendChild(div);
+            });
+        }
+
+        // 3. Send Comment (POST)
+        async function sendMsg() {
+            const name = document.getElementById('userName').value;
+            const message = document.getElementById('userMsg').value;
+            if(!name || !message) return alert("กรุณากรอกข้อมูล");
+
+            const btn = document.querySelector('button');
+            btn.innerText = "กำลังส่ง...";
+            btn.disabled = true;
+
+            try {
+                await fetch(API_URL, {
+                    method: 'POST',
+                    body: JSON.stringify({ name, message })
+                });
+                document.getElementById('userMsg').value = '';
+                loadComments();
+            } catch (e) { alert("เกิดข้อผิดพลาด"); }
+            
+            btn.innerText = "ส่งความสุข ✨";
+            btn.disabled = false;
+        }
+
+        window.onload = loadComments;
+        setInterval(loadComments, 30000);
+    </script>
+</body>
+</html>
